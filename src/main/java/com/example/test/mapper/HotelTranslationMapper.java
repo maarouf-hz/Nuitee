@@ -1,6 +1,7 @@
 package com.example.test.mapper;
 
 import com.example.test.dto.cupid.CupidHotelResponse;
+import com.example.test.dto.hotel.HotelDto;
 import com.example.test.entity.HotelTranslation;
 import org.mapstruct.*;
 
@@ -14,4 +15,6 @@ public interface HotelTranslationMapper {
     void updateTranslationFromResponse(CupidHotelResponse response,
                                        @MappingTarget HotelTranslation translation,
                                        @Context String lang);
+
+    HotelDto toDto(HotelTranslation translation);
 }

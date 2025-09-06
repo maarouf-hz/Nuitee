@@ -34,6 +34,7 @@ public class HotelServiceImpl implements HotelService {
 
             return Mono.fromCallable(() -> {
                 if ("en".equalsIgnoreCase(lang)) {
+                    // ✅ English → update main Hotel table
                     Hotel newHotelData = hotelMapper.toEntity(response, lang);
 
                     Hotel hotel = hotelRepository
@@ -48,8 +49,9 @@ public class HotelServiceImpl implements HotelService {
                     return hotelMapper.toDto(saved);
 
                 } else {
+                    // ✅ Non-English → update only translation table
                     Hotel hotel = hotelRepository.findByHotelIdAndCupidId(id, response.getCupidId())
-                            .orElseThrow(() -> new IllegalStateException("Hotel not found in DB. Import English first."));
+                            .orElseThrow(() -> new IllegalStateException("Hotel not found. Import English first."));
 
                     HotelTranslation translation = hotelTranslationRepository
                             .findByHotel_HotelIdAndLanguage(hotel.getHotelId(), lang)
@@ -60,12 +62,14 @@ public class HotelServiceImpl implements HotelService {
                             .orElseGet(() -> {
                                 HotelTranslation newTranslation = hotelTranslationMapper.toEntity(response, lang);
                                 newTranslation.setHotel(hotel);
+                                newTranslation.setLanguage(lang);
                                 return newTranslation;
                             });
 
-                    translation.setLanguage(lang);
                     hotelTranslationRepository.save(translation);
-                    return hotelMapper.toDto(hotel); // still return HotelDto (default + translations if you want)
+
+                    // ✅ Map translation to DTO instead of main Hotel
+                    return hotelTranslationMapper.toDto(translation);
                 }
             }).subscribeOn(Schedulers.boundedElastic());
         });
