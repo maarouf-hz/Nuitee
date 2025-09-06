@@ -1,0 +1,43 @@
+package com.example.test.entity;
+
+import jakarta.persistence.*;
+import lombok.Data;
+
+@Entity
+@Data
+public class Hotel {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(unique = true)
+    private Long cupidId;
+
+    @Column(unique = true)
+    private Long hotelId;
+
+    private String hotelName;
+    private String mainImageTh;
+    private String hotelType;
+    private Double latitude;
+    private Double longitude;
+    private Integer stars;
+    private Double rating;
+    private Integer reviewCount;
+    @Column(columnDefinition = "TEXT")
+    private String description;
+
+    @Column(columnDefinition = "TEXT")
+    private String markdownDescription;
+
+    @Column(columnDefinition = "TEXT")
+    private String importantInfo;
+
+    private String phone;
+    private String email;
+    private String fax;
+
+    @Embedded
+    private Address address;
+}
