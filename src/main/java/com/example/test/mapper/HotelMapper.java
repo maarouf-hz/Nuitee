@@ -5,19 +5,24 @@ import com.example.test.dto.hotel.HotelDto;
 import com.example.test.entity.Hotel;
 import org.mapstruct.*;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
+@Mapper(
+        componentModel = "spring",
+        unmappedTargetPolicy = ReportingPolicy.IGNORE,
+        collectionMappingStrategy = CollectionMappingStrategy.ACCESSOR_ONLY
+)
 public interface HotelMapper {
 
-    // Map from Cupid response to Hotel entity (ignore DB id)
+    @Mapping(target = "reviews", ignore = true)
     @Mapping(target = "id", ignore = true)
     Hotel toEntity(CupidHotelResponse dto, @Context String lang);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void updateEntityFromDto(CupidHotelResponse dto, @MappingTarget Hotel entity, @Context String lang);
 
+    @Mapping(target = "reviews", ignore = true)
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void updateHotelFromEntity(Hotel source, @MappingTarget Hotel target);
 
-    // Map Hotel entity to DTO
     HotelDto toDto(Hotel hotel);
 }
+

@@ -2,6 +2,7 @@ package com.example.test.client;
 
 import com.example.test.dto.cupid.CupidFacilityResponse;
 import com.example.test.dto.cupid.CupidHotelResponse;
+import com.example.test.dto.review.ReviewDto;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
@@ -60,4 +61,23 @@ public class CupidApiClient {
 
         return response.getBody();
     }
+
+    public List<ReviewDto> fetchHotelReviews(Long hotelId, int reviewCount) {
+        String url = String.format("%s/property/reviews/%d/%d", baseUrl, hotelId, reviewCount);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("x-api-key", apiKey);
+
+        HttpEntity<Void> entity = new HttpEntity<>(headers);
+
+        ResponseEntity<List<ReviewDto>> response = restTemplate.exchange(
+                url,
+                HttpMethod.GET,
+                entity,
+                new ParameterizedTypeReference<List<ReviewDto>>() {}
+        );
+
+        return response.getBody();
+    }
+
 }
