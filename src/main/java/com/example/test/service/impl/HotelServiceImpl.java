@@ -11,8 +11,6 @@ import com.example.test.repository.HotelTranslationRepository;
 import com.example.test.service.HotelService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import reactor.core.publisher.Mono;
-import reactor.core.scheduler.Schedulers;
 
 @Service
 @RequiredArgsConstructor
@@ -25,54 +23,60 @@ public class HotelServiceImpl implements HotelService {
     private final HotelTranslationRepository hotelTranslationRepository;
 
     @Override
-    public Mono<HotelDto> importHotelByIdAndLang(Long id, String lang) {
-        return cupidApiClient.fetchHotelById(id, lang)
-        .flatMap(response -> {
-            if (response == null) {
-                return Mono.empty();
-            }
+    public HotelDto importHotelByIdAndLang(Long id, String lang) {
+        var response = cupidApiClient.fetchHotelById(id, lang);
 
-            return Mono.fromCallable(() -> {
-                if ("en".equalsIgnoreCase(lang)) {
-                    // ✅ English → update main Hotel table
-                    Hotel newHotelData = hotelMapper.toEntity(response, lang);
+        if (response == null) {
+            return null;
+        }
 
-                    Hotel hotel = hotelRepository
-                            .findByHotelIdAndCupidId(newHotelData.getHotelId(), newHotelData.getCupidId())
-                            .map(existing -> {
-                                hotelMapper.updateHotelFromEntity(newHotelData, existing);
-                                return existing;
-                            })
-                            .orElse(newHotelData);
+        if ("en".equalsIgnoreCase(lang)) {
+            Hotel newHotelData = hotelMapper.toEntity(response, lang);
 
-                    Hotel saved = hotelRepository.save(hotel);
-                    return hotelMapper.toDto(saved);
+            Hotel hotel = hotelRepository
+                    .findByHotelIdAndCupidId(newHotelData.getHotelId(), newHotelData.getCupidId())
+                    .map(existing -> {
+                        hotelMapper.updateHotelFromEntity(newHotelData, existing);
+                        return existing;
+                    })
+                    .orElse(newHotelData);
 
-                } else {
-                    // ✅ Non-English → update only translation table
-                    Hotel hotel = hotelRepository.findByHotelIdAndCupidId(id, response.getCupidId())
-                            .orElseThrow(() -> new IllegalStateException("Hotel not found. Import English first."));
+            Hotel saved = hotelRepository.save(hotel);
+            return hotelMapper.toDto(saved);
 
-                    HotelTranslation translation = hotelTranslationRepository
-                            .findByHotel_HotelIdAndLanguage(hotel.getHotelId(), lang)
-                            .map(existing -> {
-                                hotelTranslationMapper.updateTranslationFromResponse(response, existing, lang);
-                                return existing;
-                            })
-                            .orElseGet(() -> {
-                                HotelTranslation newTranslation = hotelTranslationMapper.toEntity(response, lang);
-                                newTranslation.setHotel(hotel);
-                                newTranslation.setLanguage(lang);
-                                return newTranslation;
-                            });
+        } else {
+            Hotel hotel = hotelRepository.findByHotelIdAndCupidId(id, response.getCupidId())
+                    .orElseThrow(() -> new IllegalStateException("Hotel not found. Import English first."));
 
-                    hotelTranslationRepository.save(translation);
+            HotelTranslation translation = hotelTranslationRepository
+                    .findByHotel_HotelIdAndLanguage(hotel.getHotelId(), lang)
+                    .map(existing -> {
+                        hotelTranslationMapper.updateTranslationFromResponse(response, existing, lang);
+                        return existing;
+                    })
+                    .orElseGet(() -> {
+                        HotelTranslation newTranslation = hotelTranslationMapper.toEntity(response, lang);
+                        newTranslation.setHotel(hotel);
+                        newTranslation.setLanguage(lang);
+                        return newTranslation;
+                    });
 
-                    // ✅ Map translation to DTO instead of main Hotel
-                    return hotelTranslationMapper.toDto(translation);
-                }
-            }).subscribeOn(Schedulers.boundedElastic());
-        });
+            hotelTranslationRepository.save(translation);
+
+            return hotelTranslationMapper.toDto(translation);
+        }
     }
 
+    @Override
+    public HotelDto getHotelFromDb(Long id, String lang) {
+        if ("en".equalsIgnoreCase(lang)) {
+            return hotelRepository.findByHotelId(id)
+                    .map(hotelMapper::toDto)
+                    .orElse(null);
+        } else {
+            return hotelTranslationRepository.findByHotel_HotelIdAndLanguage(id, lang)
+                    .map(hotelTranslationMapper::toDto)
+                    .orElse(null);
+        }
+    }
 }
