@@ -1,8 +1,11 @@
 package com.example.test.dto.cupid;
 
 import com.example.test.dto.hotel.AddressDto;
+import com.example.test.dto.hotel.PhotoDto;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
+
+import java.util.List;
 
 @Data
 public class CupidHotelResponse {
@@ -38,4 +41,7 @@ public class CupidHotelResponse {
     private String markdownDescription;
     @JsonProperty("important_info")
     private String importantInfo;
+
+    @JsonProperty("photos")
+    private List<PhotoDto> photos;
 }

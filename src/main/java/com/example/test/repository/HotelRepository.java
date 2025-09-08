@@ -8,11 +8,11 @@ import org.springframework.data.repository.query.Param;
 import java.util.Optional;
 
 public interface HotelRepository extends JpaRepository<Hotel, Long> {
-    @Query("SELECT h FROM Hotel h WHERE h.hotelId = :hotelId")
+    @Query("SELECT h FROM Hotel h LEFT JOIN FETCH h.photos WHERE h.hotelId = :hotelId")
     Optional<Hotel> findByHotelId(@Param("hotelId") Long hotelId);
 
     // Fetch reviews when loading by hotelId and cupidId
-    @Query("SELECT h FROM Hotel h " +
+    @Query("SELECT h FROM Hotel h LEFT JOIN FETCH h.photos " +
             "WHERE h.hotelId = :hotelId AND h.cupidId = :cupidId")
     Optional<Hotel> findByHotelIdAndCupidId(@Param("hotelId") Long hotelId,
                                             @Param("cupidId") Long cupidId);

@@ -2,6 +2,8 @@ package com.example.test.dto.hotel;
 
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 public class HotelDto {
     private Long hotelId;
@@ -17,5 +19,6 @@ public class HotelDto {
     private Double rating;
     private Integer reviewCount;
     private AddressDto address;
+    private List<PhotoDto> photos;
 
 }

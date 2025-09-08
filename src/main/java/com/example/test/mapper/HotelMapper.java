@@ -7,6 +7,7 @@ import org.mapstruct.*;
 
 @Mapper(
         componentModel = "spring",
+        uses = { PhotoMapper.class },
         unmappedTargetPolicy = ReportingPolicy.IGNORE,
         collectionMappingStrategy = CollectionMappingStrategy.ACCESSOR_ONLY
 )
@@ -24,5 +25,12 @@ public interface HotelMapper {
     void updateHotelFromEntity(Hotel source, @MappingTarget Hotel target);
 
     HotelDto toDto(Hotel hotel);
+
+    @AfterMapping
+    default void linkPhotos(@MappingTarget Hotel hotel) {
+        if (hotel.getPhotos() != null) {
+            hotel.getPhotos().forEach(photo -> photo.setHotel(hotel));
+        }
+    }
 }
 

@@ -1,6 +1,7 @@
 package com.example.test.service.impl;
 
 import com.example.test.client.CupidApiClient;
+import com.example.test.dto.cupid.CupidHotelResponse;
 import com.example.test.dto.hotel.HotelDto;
 import com.example.test.entity.Hotel;
 import com.example.test.entity.HotelTranslation;
@@ -9,8 +10,11 @@ import com.example.test.mapper.HotelTranslationMapper;
 import com.example.test.repository.HotelRepository;
 import com.example.test.repository.HotelTranslationRepository;
 import com.example.test.service.HotelService;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -21,10 +25,11 @@ public class HotelServiceImpl implements HotelService {
     private final HotelMapper hotelMapper;
     private final HotelTranslationMapper hotelTranslationMapper;
     private final HotelTranslationRepository hotelTranslationRepository;
+    private final ObjectMapper objectMapper;
 
     @Override
     public HotelDto importHotelByIdAndLang(Long id, String lang) {
-        var response = cupidApiClient.fetchHotelById(id, lang);
+        CupidHotelResponse response = cupidApiClient.fetchHotelById(id, lang);
 
         if (response == null) {
             return null;
@@ -60,6 +65,7 @@ public class HotelServiceImpl implements HotelService {
                         newTranslation.setLanguage(lang);
                         return newTranslation;
                     });
+
 
             hotelTranslationRepository.save(translation);
 
