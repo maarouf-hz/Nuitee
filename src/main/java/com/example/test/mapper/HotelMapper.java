@@ -31,6 +31,9 @@ public interface HotelMapper {
         if (hotel.getPhotos() != null) {
             hotel.getPhotos().forEach(photo -> photo.setHotel(hotel));
         }
+        if (hotel.getPolicies() != null) {
+            hotel.getPolicies().forEach(policy -> policy.setHotel(hotel));
+        }
     }
 }
 

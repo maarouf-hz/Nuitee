@@ -1,5 +1,6 @@
 package com.example.test.dto.hotel;
 
+import com.example.test.dto.policy.PolicyDto;
 import lombok.Data;
 
 import java.util.List;
@@ -20,5 +21,5 @@ public class HotelDto {
     private Integer reviewCount;
     private AddressDto address;
     private List<PhotoDto> photos;
-
+    private List<PolicyDto> policies;
 }

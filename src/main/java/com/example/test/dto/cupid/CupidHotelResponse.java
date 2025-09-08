@@ -44,4 +44,6 @@ public class CupidHotelResponse {
 
     @JsonProperty("photos")
     private List<PhotoDto> photos;
+    @JsonProperty("policies")
+    private List<CupidPolicyResponse> policies;
 }

@@ -2,6 +2,8 @@ package com.example.test.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
 
 @Entity
 @Data
@@ -23,5 +25,7 @@ public class Photo {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "hotel_id")
+    @EqualsAndHashCode.Exclude
+    @ToString.Exclude
     private Hotel hotel;
 }
