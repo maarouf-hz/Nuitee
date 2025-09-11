@@ -8,7 +8,7 @@ import org.mapstruct.*;
 
 @Mapper(
         componentModel = "spring",
-        uses = { PhotoMapper.class, CheckinMapper.class },
+        uses = { PhotoMapper.class, CheckinMapper.class, RoomMapper.class },
         unmappedTargetPolicy = ReportingPolicy.IGNORE,
         collectionMappingStrategy = CollectionMappingStrategy.ACCESSOR_ONLY
 )
@@ -17,9 +17,6 @@ public interface HotelMapper {
     @Mapping(target = "reviews", ignore = true)
     @Mapping(target = "id", ignore = true)
     Hotel toEntity(CupidHotelResponse dto, @Context String lang);
-
-    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-    void updateEntityFromDto(CupidHotelResponse dto, @MappingTarget Hotel entity, @Context String lang);
 
     @Mapping(target = "reviews", ignore = true)
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
@@ -49,6 +46,11 @@ public interface HotelMapper {
                 hotel.getCheckin().getInstructions()
                         .forEach(instruction -> instruction.setCheckin(hotel.getCheckin()));
             }
+        }
+        if (hotel.getRooms() != null) {
+            hotel.getRooms().forEach(room -> {
+                room.setHotel(hotel);
+            });
         }
     }
 }
