@@ -1,6 +1,7 @@
 package com.example.test.dto.cupid;
 
 import com.example.test.dto.hotel.AddressDto;
+import com.example.test.dto.hotel.CheckinDto;
 import com.example.test.dto.hotel.PhotoDto;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
@@ -46,4 +47,6 @@ public class CupidHotelResponse {
     private List<PhotoDto> photos;
     @JsonProperty("policies")
     private List<CupidPolicyResponse> policies;
+    @JsonProperty("checkin")
+    private CheckinDto checkin;
 }

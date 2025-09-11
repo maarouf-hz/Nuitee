@@ -22,4 +22,5 @@ public class HotelDto {
     private AddressDto address;
     private List<PhotoDto> photos;
     private List<PolicyDto> policies;
+    private CheckinDto checkin;
 }

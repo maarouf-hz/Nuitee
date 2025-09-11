@@ -10,11 +10,8 @@ import com.example.test.mapper.HotelTranslationMapper;
 import com.example.test.repository.HotelRepository;
 import com.example.test.repository.HotelTranslationRepository;
 import com.example.test.service.HotelService;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -25,7 +22,6 @@ public class HotelServiceImpl implements HotelService {
     private final HotelMapper hotelMapper;
     private final HotelTranslationMapper hotelTranslationMapper;
     private final HotelTranslationRepository hotelTranslationRepository;
-    private final ObjectMapper objectMapper;
 
     @Override
     public HotelDto importHotelByIdAndLang(Long id, String lang) {
@@ -75,14 +71,20 @@ public class HotelServiceImpl implements HotelService {
 
     @Override
     public HotelDto getHotelFromDb(Long id, String lang) {
-        if ("en".equalsIgnoreCase(lang)) {
-            return hotelRepository.findByHotelId(id)
-                    .map(hotelMapper::toDto)
-                    .orElse(null);
-        } else {
-            return hotelTranslationRepository.findByHotel_HotelIdAndLanguage(id, lang)
-                    .map(hotelTranslationMapper::toDto)
-                    .orElse(null);
-        }
+        return hotelRepository.findHotelWithAllData(id)
+                .map(hotel -> {
+                    HotelDto dto = hotelMapper.toDto(hotel);
+
+                    if (!"en".equalsIgnoreCase(lang)) {
+                        hotel.getTranslations().stream()
+                            .filter(t -> t.getLanguage().equalsIgnoreCase(lang))
+                            .findFirst()
+                            .ifPresent(translation -> hotelMapper.applyTranslation(dto, translation));
+                    }
+
+                    return dto;
+                })
+                .orElse(null);
     }
+
 }
