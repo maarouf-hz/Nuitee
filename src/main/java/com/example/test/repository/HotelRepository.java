@@ -12,6 +12,7 @@ public interface HotelRepository extends JpaRepository<Hotel, Long> {
     SELECT DISTINCT h FROM Hotel h
     LEFT JOIN FETCH h.photos
     LEFT JOIN FETCH h.policies
+    LEFT JOIN FETCH h.facilities
     LEFT JOIN FETCH h.translations t
     LEFT JOIN FETCH h.checkin c
     LEFT JOIN FETCH c.instructions
@@ -28,6 +29,7 @@ public interface HotelRepository extends JpaRepository<Hotel, Long> {
     SELECT DISTINCT h FROM Hotel h
     LEFT JOIN FETCH h.photos
     LEFT JOIN FETCH h.policies
+    LEFT JOIN FETCH h.facilities
     LEFT JOIN FETCH h.translations t
     LEFT JOIN FETCH h.checkin c
     LEFT JOIN FETCH c.instructions
@@ -44,6 +46,7 @@ public interface HotelRepository extends JpaRepository<Hotel, Long> {
     SELECT DISTINCT h FROM Hotel h
     LEFT JOIN FETCH h.photos
     LEFT JOIN FETCH h.policies
+    LEFT JOIN FETCH h.facilities
     LEFT JOIN FETCH h.translations t
     LEFT JOIN FETCH h.checkin c
     LEFT JOIN FETCH c.instructions

@@ -3,10 +3,11 @@ package com.example.test.dto.review;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
+import java.io.Serializable;
 import java.time.Instant;
 
 @Data
-public class ReviewDto {
+public class ReviewDto implements Serializable {
     @JsonProperty("review_id")
     private Long reviewId;
     @JsonProperty("average_score")

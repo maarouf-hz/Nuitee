@@ -4,7 +4,9 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 
 @Entity
@@ -24,7 +26,7 @@ public class Checkin {
     private String specialInstructions;
 
     @OneToMany(mappedBy = "checkin", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private List<Instruction> instructions = new ArrayList<>();
+    private Set<Instruction> instructions = new HashSet<>();
 
     @OneToOne
     @JoinColumn(name = "hotel_id", nullable = false)

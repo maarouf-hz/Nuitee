@@ -1,7 +1,9 @@
 package com.example.test.dto.hotel;
 
+import com.example.test.dto.facility.FacilityDto;
 import com.example.test.dto.policy.PolicyDto;
 import com.example.test.dto.room.RoomDto;
+import com.example.test.entity.Facility;
 import lombok.Data;
 
 import java.util.List;
@@ -25,4 +27,5 @@ public class HotelDto {
     private List<PolicyDto> policies;
     private CheckinDto checkin;
     private List<RoomDto> rooms;
+    private List<FacilityDto> facilities;
 }

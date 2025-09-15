@@ -12,6 +12,8 @@ import com.example.test.repository.HotelTranslationRepository;
 import com.example.test.service.HotelService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 
 @Service
 @RequiredArgsConstructor
@@ -24,6 +26,7 @@ public class HotelServiceImpl implements HotelService {
     private final HotelTranslationRepository hotelTranslationRepository;
 
     @Override
+    @Transactional
     public HotelDto importHotelByIdAndLang(Long id, String lang) {
         CupidHotelResponse response = cupidApiClient.fetchHotelById(id, lang);
 
@@ -38,13 +41,15 @@ public class HotelServiceImpl implements HotelService {
                     .findByHotelIdAndCupidId(newHotelData.getHotelId(), newHotelData.getCupidId())
                     .map(existing -> {
                         hotelMapper.updateHotelFromEntity(newHotelData, existing);
+                        normalizeRelations(existing);
                         return existing;
                     })
-                    .orElse(newHotelData);
+                    .orElseGet(() -> {
+                        normalizeRelations(newHotelData);
+                        return newHotelData;
+                    });
 
-            Hotel saved = hotelRepository.save(hotel);
-            return hotelMapper.toDto(saved);
-
+            return hotelMapper.toDto(hotelRepository.save(hotel));
         } else {
             Hotel hotel = hotelRepository.findByHotelIdAndCupidId(id, response.getCupidId())
                     .orElseThrow(() -> new IllegalStateException("Hotel not found. Import English first."));
@@ -87,4 +92,30 @@ public class HotelServiceImpl implements HotelService {
                 .orElse(null);
     }
 
+    private void normalizeRelations(Hotel hotel) {
+        if (hotel.getCheckin() != null) {
+            var checkin = hotel.getCheckin();
+            checkin.setHotel(hotel);
+
+            if (checkin.getInstructions() != null) {
+                checkin.getInstructions().forEach(instr -> instr.setCheckin(checkin));
+            }
+        }
+
+        if (hotel.getPhotos() != null) {
+            hotel.getPhotos().forEach(photo -> photo.setHotel(hotel));
+        }
+
+        if (hotel.getPolicies() != null) {
+            hotel.getPolicies().forEach(policy -> policy.setHotel(hotel));
+        }
+
+        if (hotel.getRooms() != null) {
+            hotel.getRooms().forEach(room -> room.setHotel(hotel));
+        }
+
+        if (hotel.getTranslations() != null) {
+            hotel.getTranslations().forEach(tr -> tr.setHotel(hotel));
+        }
+    }
 }

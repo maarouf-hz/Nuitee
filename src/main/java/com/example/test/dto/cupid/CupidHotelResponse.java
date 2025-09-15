@@ -52,4 +52,6 @@ public class CupidHotelResponse {
     private CheckinDto checkin;
     @JsonProperty("rooms")
     private List<RoomDto> rooms;
+    @JsonProperty("facilities")
+    private List<CupidFacilityResponse> facilities;
 }

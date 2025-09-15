@@ -6,15 +6,23 @@ import com.example.test.dto.cupid.CupidFacilityTranslationDto;
 import com.example.test.dto.facility.FacilityDto;
 import com.example.test.entity.Facility;
 import com.example.test.entity.FacilityTranslation;
+import com.example.test.entity.Hotel;
 import com.example.test.mapper.FacilityMapper;
 import com.example.test.repository.FacilityRepository;
 import com.example.test.repository.FacilityTranslationRepository;
 import com.example.test.service.FacilityService;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -24,58 +32,88 @@ public class FacilityServiceImpl implements FacilityService {
     private final FacilityRepository facilityRepository;
     private final FacilityTranslationRepository facilityTranslationRepository;
     private final FacilityMapper facilityMapper;
+    private final Logger log = LoggerFactory.getLogger(FacilityServiceImpl.class);
+    private final EntityManager entityManager;
 
     @Transactional
     @Override
+    @CacheEvict(value = "facilities", allEntries = true)
     public void syncFacilitiesFromCupid() {
         List<CupidFacilityResponse> cupidFacilities = cupidApiClient.getFacilities();
+        if (cupidFacilities.isEmpty()) return;
+
+        Set<Long> facilityIds = cupidFacilities.stream()
+                .map(CupidFacilityResponse::getFacilityId)
+                .collect(Collectors.toSet());
+        Map<Long, Facility> existingFacilities = facilityRepository
+                .findByFacilityIdIn(facilityIds)
+                .stream()
+                .collect(Collectors.toMap(Facility::getFacilityId, f -> f));
+
+        List<Facility> facilitiesToSave = new ArrayList<>();
+        List<FacilityTranslation> translationsToSave = new ArrayList<>();
+
+        Map<String, FacilityTranslation> existingTranslations = facilityTranslationRepository
+                .findByFacility_FacilityIdIn(facilityIds)
+                .stream()
+                .collect(Collectors.toMap(
+                        t -> t.getFacility().getFacilityId() + "_" + t.getLanguage(),
+                        t -> t
+                ));
 
         for (CupidFacilityResponse f : cupidFacilities) {
-            Facility facility = facilityRepository
-                    .findByFacilityId(f.getFacilityId())
-                    .map(existing -> {
-                        existing.setSort(f.getSort());
-                        existing.setFacility(f.getFacility());
-                        return existing;
-                    })
-                    .orElseGet(() -> Facility.builder()
+            Facility facility = existingFacilities.getOrDefault(f.getFacilityId(),
+                    Facility.builder()
                             .facilityId(f.getFacilityId())
-                            .facility(f.getFacility())
-                            .sort(f.getSort())
                             .build());
 
-            Facility saved = facilityRepository.save(facility);
+            facility.setFacility(f.getFacility());
+            facility.setSort(f.getSort());
+            facilitiesToSave.add(facility);
 
             for (CupidFacilityTranslationDto t : f.getTranslations()) {
-                FacilityTranslation translation = facilityTranslationRepository
-                        .findByFacility_FacilityIdAndLanguage(saved.getFacilityId(), t.getLang())
-                        .map(existing -> {
-                            existing.setName(t.getFacility());
-                            return existing;
-                        })
-                        .orElseGet(() -> FacilityTranslation.builder()
-                                .facility(saved)
+                String key = f.getFacilityId() + "_" + t.getLang();
+                FacilityTranslation translation = existingTranslations.getOrDefault(key,
+                        FacilityTranslation.builder()
+                                .facility(facility)
                                 .language(t.getLang())
-                                .name(t.getFacility())
                                 .build());
 
-                facilityTranslationRepository.save(translation);
+                translation.setName(t.getFacility());
+                translationsToSave.add(translation);
             }
         }
+
+        facilityRepository.saveAll(facilitiesToSave);
+        facilityTranslationRepository.saveAll(translationsToSave);
+
+        warmUpCache();
+    }
+
+    private void warmUpCache() {
+        List<String> supportedLangs = List.of("en", "fr", "es");
+        supportedLangs.forEach(this::getFacilities);
     }
 
     @Transactional(readOnly = true)
     @Override
+    @Cacheable(value = "facilities", key = "#lang")
     public List<FacilityDto> getFacilities(String lang) {
         List<Facility> facilities = facilityRepository.findAll();
+
+        Map<Long, String> translationsByFacilityId = "en".equalsIgnoreCase(lang)
+                ? Map.of()
+                : facilityTranslationRepository.findByLanguage(lang).stream()
+                .collect(Collectors.toMap(
+                        tr -> tr.getFacility().getFacilityId(),
+                        FacilityTranslation::getName
+                ));
 
         return facilities.stream()
                 .map(f -> {
                     FacilityDto dto = facilityMapper.toDto(f);
                     if (!"en".equalsIgnoreCase(lang)) {
-                        facilityTranslationRepository
-                                .findByFacility_FacilityIdAndLanguage(f.getFacilityId(), lang)
-                                .ifPresent(tr -> dto.setFacility(tr.getName()));
+                        dto.setFacility(translationsByFacilityId.getOrDefault(f.getFacilityId(), dto.getFacility()));
                     }
                     return dto;
                 })

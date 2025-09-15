@@ -19,7 +19,6 @@ public class Facility {
     @Column(unique = true)
     private Long facilityId; // comes from Cupid API
 
-    // Default language (English) facility name
     private String facility;
 
     private Integer sort;
@@ -27,4 +26,8 @@ public class Facility {
     @OneToMany(mappedBy = "facility", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private Set<FacilityTranslation> translations = new HashSet<>();
+
+    @ManyToMany(mappedBy = "facilities")
+    private Set<Hotel> hotels = new HashSet<>();
+
 }
