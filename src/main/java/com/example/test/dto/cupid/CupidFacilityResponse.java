@@ -9,8 +9,9 @@ import java.util.List;
 public class CupidFacilityResponse {
     @JsonProperty("facility_id")
     private Long facilityId;
-
+    @JsonProperty("facility")
     private String facility;
+    @JsonProperty("sort")
     private Integer sort;
 
     @JsonProperty("translation")

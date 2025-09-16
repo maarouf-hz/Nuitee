@@ -1,5 +1,6 @@
 package com.example.test.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -28,6 +29,7 @@ public class Facility {
     private Set<FacilityTranslation> translations = new HashSet<>();
 
     @ManyToMany(mappedBy = "facilities")
+    @JsonBackReference
     private Set<Hotel> hotels = new HashSet<>();
 
 }

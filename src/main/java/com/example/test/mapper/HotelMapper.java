@@ -67,5 +67,26 @@ public interface HotelMapper {
             });
         }
     }
+    @AfterMapping
+    default void linkFacilities(
+            @MappingTarget Hotel hotel,
+            @Context FacilityService facilityService
+    ) {
+        if (hotel.getFacilities() != null && !hotel.getFacilities().isEmpty()) {
+            Set<Facility> managedFacilities = new HashSet<>();
+            for (Facility f : hotel.getFacilities()) {
+                Facility managed = facilityService.findOrCreate(
+                        f.getFacilityId(),
+                        f.getFacility(),
+                        f.getSort()
+                );
+                managedFacilities.add(managed);
+            }
+            // Replace transient set with managed ones
+            hotel.setFacilities(managedFacilities);
+        }
+    }
+
+
 }
 

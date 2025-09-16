@@ -1,11 +1,10 @@
 package com.example.test.entity;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 @Entity
@@ -76,6 +75,7 @@ public class Hotel {
             joinColumns = @JoinColumn(name = "hotel_id"),
             inverseJoinColumns = @JoinColumn(name = "facility_id")
     )
+    @JsonManagedReference
     private Set<Facility> facilities = new HashSet<>();
 
 

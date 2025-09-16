@@ -9,11 +9,13 @@ import com.example.test.mapper.HotelMapper;
 import com.example.test.mapper.HotelTranslationMapper;
 import com.example.test.repository.HotelRepository;
 import com.example.test.repository.HotelTranslationRepository;
+import com.example.test.service.FacilityService;
 import com.example.test.service.HotelService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -24,6 +26,7 @@ public class HotelServiceImpl implements HotelService {
     private final HotelMapper hotelMapper;
     private final HotelTranslationMapper hotelTranslationMapper;
     private final HotelTranslationRepository hotelTranslationRepository;
+    private final FacilityService facilityService;
 
     @Override
     @Transactional
@@ -42,10 +45,12 @@ public class HotelServiceImpl implements HotelService {
                     .map(existing -> {
                         hotelMapper.updateHotelFromEntity(newHotelData, existing);
                         normalizeRelations(existing);
+                        attachManagedFacilities(existing);
                         return existing;
                     })
                     .orElseGet(() -> {
                         normalizeRelations(newHotelData);
+                        attachManagedFacilities(newHotelData);
                         return newHotelData;
                     });
 
@@ -67,7 +72,6 @@ public class HotelServiceImpl implements HotelService {
                         return newTranslation;
                     });
 
-
             hotelTranslationRepository.save(translation);
 
             return hotelTranslationMapper.toDto(translation);
@@ -75,6 +79,7 @@ public class HotelServiceImpl implements HotelService {
     }
 
     @Override
+    @Transactional
     public HotelDto getHotelFromDb(Long id, String lang) {
         return hotelRepository.findHotelWithAllData(id)
                 .map(hotel -> {
@@ -82,9 +87,9 @@ public class HotelServiceImpl implements HotelService {
 
                     if (!"en".equalsIgnoreCase(lang)) {
                         hotel.getTranslations().stream()
-                            .filter(t -> t.getLanguage().equalsIgnoreCase(lang))
-                            .findFirst()
-                            .ifPresent(translation -> hotelMapper.applyTranslation(dto, translation));
+                                .filter(t -> t.getLanguage().equalsIgnoreCase(lang))
+                                .findFirst()
+                                .ifPresent(translation -> hotelMapper.applyTranslation(dto, translation));
                     }
 
                     return dto;
@@ -116,6 +121,19 @@ public class HotelServiceImpl implements HotelService {
 
         if (hotel.getTranslations() != null) {
             hotel.getTranslations().forEach(tr -> tr.setHotel(hotel));
+        }
+    }
+
+    private void attachManagedFacilities(Hotel hotel) {
+        if (hotel.getFacilities() != null && !hotel.getFacilities().isEmpty()) {
+            var managedFacilities = hotel.getFacilities().stream()
+                    .map(f -> facilityService.findOrCreate(
+                            f.getFacilityId(),
+                            f.getFacility(),
+                            f.getSort()
+                    ))
+                    .collect(Collectors.toSet());
+            hotel.setFacilities(managedFacilities);
         }
     }
 }

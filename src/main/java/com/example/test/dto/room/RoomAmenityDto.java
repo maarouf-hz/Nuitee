@@ -5,7 +5,7 @@ import lombok.Data;
 
 @Data
 public class RoomAmenityDto {
-    @JsonProperty("id")
+    @JsonProperty("amenities_id")
     private Long amenitiesId;
     private String name;
     private Integer sort;

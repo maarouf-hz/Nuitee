@@ -53,5 +53,5 @@ public class CupidHotelResponse {
     @JsonProperty("rooms")
     private List<RoomDto> rooms;
     @JsonProperty("facilities")
-    private List<CupidFacilityResponse> facilities;
+    private List<CupidHotelFacilityResponse> facilities;
 }

@@ -6,18 +6,11 @@ import com.example.test.dto.cupid.CupidFacilityTranslationDto;
 import com.example.test.dto.facility.FacilityDto;
 import com.example.test.entity.Facility;
 import com.example.test.entity.FacilityTranslation;
-import com.example.test.entity.Hotel;
 import com.example.test.mapper.FacilityMapper;
 import com.example.test.repository.FacilityRepository;
 import com.example.test.repository.FacilityTranslationRepository;
 import com.example.test.service.FacilityService;
-import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,12 +25,9 @@ public class FacilityServiceImpl implements FacilityService {
     private final FacilityRepository facilityRepository;
     private final FacilityTranslationRepository facilityTranslationRepository;
     private final FacilityMapper facilityMapper;
-    private final Logger log = LoggerFactory.getLogger(FacilityServiceImpl.class);
-    private final EntityManager entityManager;
 
     @Transactional
     @Override
-    @CacheEvict(value = "facilities", allEntries = true)
     public void syncFacilitiesFromCupid() {
         List<CupidFacilityResponse> cupidFacilities = cupidApiClient.getFacilities();
         if (cupidFacilities.isEmpty()) return;
@@ -97,7 +87,6 @@ public class FacilityServiceImpl implements FacilityService {
 
     @Transactional(readOnly = true)
     @Override
-    @Cacheable(value = "facilities", key = "#lang")
     public List<FacilityDto> getFacilities(String lang) {
         List<Facility> facilities = facilityRepository.findAll();
 
@@ -118,5 +107,19 @@ public class FacilityServiceImpl implements FacilityService {
                     return dto;
                 })
                 .toList();
+    }
+
+    @Transactional
+    @Override
+    public Facility findOrCreate(Long facilityId, String facilityName, Integer sort) {
+        return facilityRepository.findByFacilityId(facilityId)
+                .orElseGet(() -> {
+                    Facility newFacility = Facility.builder()
+                            .facilityId(facilityId)
+                            .facility(facilityName)
+                            .sort(sort)
+                            .build();
+                    return facilityRepository.save(newFacility);
+                });
     }
 }

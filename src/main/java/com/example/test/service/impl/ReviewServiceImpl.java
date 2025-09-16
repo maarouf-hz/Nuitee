@@ -9,8 +9,6 @@ import com.example.test.repository.HotelRepository;
 import com.example.test.repository.ReviewRepository;
 import com.example.test.service.ReviewService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,7 +27,6 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Transactional
     @Override
-    @CacheEvict(value = "reviews", key = "#hotelId")
     public void syncReviews(Long hotelId, int reviewCount) {
         Hotel hotel = hotelRepository.findByHotelId(hotelId)
                 .orElseThrow(() -> new IllegalStateException("Hotel not found. Import it first."));
@@ -52,7 +49,6 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
-    @Cacheable(value = "reviews", key = "#hotelId")
     public List<ReviewDto> getReviewsByHotel(Long hotelId) {
         return reviewRepository.findByHotel_HotelId(hotelId)
                 .stream()
