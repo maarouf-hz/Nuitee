@@ -5,12 +5,10 @@ import com.example.test.dto.hotel.HotelDto;
 import com.example.test.entity.*;
 import com.example.test.service.FacilityService;
 import com.example.test.service.HotelService;
-import com.example.test.service.impl.HotelServiceImpl;
 import org.mapstruct.*;
 
 import java.util.HashSet;
 import java.util.Set;
-
 
 @Mapper(
         componentModel = "spring",
@@ -22,7 +20,9 @@ public interface HotelMapper {
 
     @Mapping(target = "reviews", ignore = true)
     @Mapping(target = "id", ignore = true)
-    Hotel toEntity(CupidHotelResponse dto, @Context String lang);
+    Hotel toEntity(CupidHotelResponse dto, @Context String lang,
+                   @Context FacilityService facilityService,
+                   @Context HotelService hotelService);
 
     @Mapping(target = "reviews", ignore = true)
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
@@ -39,39 +39,32 @@ public interface HotelMapper {
     void applyTranslation(@MappingTarget HotelDto dto, HotelTranslation translation);
 
     @AfterMapping
-    default void linkPhotos(@MappingTarget Hotel hotel, @Context FacilityService facilityService, @Context HotelService hotelService) {
+    default void normalizeRelations(@MappingTarget Hotel hotel, @Context FacilityService facilityService) {
         if (hotel.getPhotos() != null) {
             hotel.getPhotos().forEach(photo -> photo.setHotel(hotel));
         }
+
         if (hotel.getPolicies() != null) {
             hotel.getPolicies().forEach(policy -> policy.setHotel(hotel));
         }
+
         if (hotel.getCheckin() != null) {
-            // normalize checkin
             var checkin = hotel.getCheckin();
             checkin.setHotel(hotel);
 
             if (checkin.getInstructions() != null) {
-                Set<Instruction> updatedInstructions = new HashSet<>();
-                for (var instruction : checkin.getInstructions()) {
-                    instruction.setCheckin(checkin);
-                    updatedInstructions.add(instruction);
-                }
-                checkin.setInstructions(updatedInstructions);
+                hotel.getCheckin().getInstructions().forEach(instr -> instr.setCheckin(checkin));
             }
         }
 
         if (hotel.getRooms() != null) {
-            hotel.getRooms().forEach(room -> {
-                room.setHotel(hotel);
-            });
+            hotel.getRooms().forEach(room -> room.setHotel(hotel));
         }
-    }
-    @AfterMapping
-    default void linkFacilities(
-            @MappingTarget Hotel hotel,
-            @Context FacilityService facilityService
-    ) {
+
+        if (hotel.getTranslations() != null) {
+            hotel.getTranslations().forEach(tr -> tr.setHotel(hotel));
+        }
+
         if (hotel.getFacilities() != null && !hotel.getFacilities().isEmpty()) {
             Set<Facility> managedFacilities = new HashSet<>();
             for (Facility f : hotel.getFacilities()) {
@@ -82,11 +75,7 @@ public interface HotelMapper {
                 );
                 managedFacilities.add(managed);
             }
-            // Replace transient set with managed ones
             hotel.setFacilities(managedFacilities);
         }
     }
-
-
 }
-
