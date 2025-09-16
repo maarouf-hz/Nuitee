@@ -2,10 +2,8 @@ package com.example.test.dto.facility;
 
 import lombok.Data;
 
-import java.io.Serializable;
-
 @Data
-public class FacilityDto implements Serializable {
+public class FacilityDto {
     private Long facilityId;
     private String facility;
     private Integer sort;

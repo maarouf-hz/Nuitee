@@ -17,7 +17,7 @@ public class Facility {
     private Long id;
 
     @Column(unique = true)
-    private Long facilityId; // comes from Cupid API
+    private Long facilityId;
 
     private String facility;
 
