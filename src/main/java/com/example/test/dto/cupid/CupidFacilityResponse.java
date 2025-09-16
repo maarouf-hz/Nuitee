@@ -3,7 +3,7 @@ package com.example.test.dto.cupid;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
-import java.util.List;
+import java.util.Set;
 
 @Data
 public class CupidFacilityResponse {
@@ -15,5 +15,5 @@ public class CupidFacilityResponse {
     private Integer sort;
 
     @JsonProperty("translation")
-    private List<CupidFacilityTranslationDto> translations;
+    private Set<CupidFacilityTranslationDto> translations;
 }

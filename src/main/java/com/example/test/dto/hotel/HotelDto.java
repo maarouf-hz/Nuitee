@@ -3,10 +3,9 @@ package com.example.test.dto.hotel;
 import com.example.test.dto.facility.FacilityDto;
 import com.example.test.dto.policy.PolicyDto;
 import com.example.test.dto.room.RoomDto;
-import com.example.test.entity.Facility;
 import lombok.Data;
 
-import java.util.List;
+import java.util.Set;
 
 @Data
 public class HotelDto {
@@ -23,9 +22,8 @@ public class HotelDto {
     private Double rating;
     private Integer reviewCount;
     private AddressDto address;
-    private List<PhotoDto> photos;
-    private List<PolicyDto> policies;
+    private Set<PhotoDto> photos;
+    private Set<PolicyDto> policies;
     private CheckinDto checkin;
-    private List<RoomDto> rooms;
-    private List<FacilityDto> facilities;
+    private Set<RoomDto> rooms;
 }

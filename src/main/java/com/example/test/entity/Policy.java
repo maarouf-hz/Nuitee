@@ -1,12 +1,11 @@
 package com.example.test.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.ToString;
+import lombok.*;
 
 @Entity
-@Data
+@Getter @Setter
+@NoArgsConstructor @AllArgsConstructor @Builder
 public class Policy {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -21,7 +20,5 @@ public class Policy {
 
     @ManyToOne
     @JoinColumn(name = "hotel_id")
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
     private Hotel hotel;
 }

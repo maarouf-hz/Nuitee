@@ -41,7 +41,7 @@ public class HotelServiceImpl implements HotelService {
             Hotel newHotelData = hotelMapper.toEntity(response, lang);
 
             Hotel hotel = hotelRepository
-                    .findByHotelIdAndCupidId(newHotelData.getHotelId(), newHotelData.getCupidId())
+                    .findByHotelId(newHotelData.getHotelId())
                     .map(existing -> {
                         hotelMapper.updateHotelFromEntity(newHotelData, existing);
                         normalizeRelations(existing);
@@ -56,7 +56,7 @@ public class HotelServiceImpl implements HotelService {
 
             return hotelMapper.toDto(hotelRepository.save(hotel));
         } else {
-            Hotel hotel = hotelRepository.findByHotelIdAndCupidId(id, response.getCupidId())
+            Hotel hotel = hotelRepository.findByHotelId(id)
                     .orElseThrow(() -> new IllegalStateException("Hotel not found. Import English first."));
 
             HotelTranslation translation = hotelTranslationRepository
@@ -79,9 +79,8 @@ public class HotelServiceImpl implements HotelService {
     }
 
     @Override
-    @Transactional
     public HotelDto getHotelFromDb(Long id, String lang) {
-        return hotelRepository.findHotelWithAllData(id)
+        return hotelRepository.findByHotelId(id)
                 .map(hotel -> {
                     HotelDto dto = hotelMapper.toDto(hotel);
 

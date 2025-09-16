@@ -1,6 +1,5 @@
 package com.example.test.entity;
 
-import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -8,9 +7,8 @@ import java.util.HashSet;
 import java.util.Set;
 
 @Entity
-@Getter
-@Setter
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@Getter @Setter
+@NoArgsConstructor @AllArgsConstructor @Builder
 public class Hotel {
 
     @Id
@@ -51,16 +49,12 @@ public class Hotel {
     private Set<Review> reviews = new HashSet<>();
 
     @OneToMany(mappedBy = "hotel", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
     private Set<Photo> photos = new HashSet<>();
 
     @OneToMany(mappedBy = "hotel", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<Policy> policies = new HashSet<>();
 
     @OneToMany(mappedBy = "hotel", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
     private Set<HotelTranslation> translations = new HashSet<>();
 
     @OneToOne(mappedBy = "hotel", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -75,7 +69,6 @@ public class Hotel {
             joinColumns = @JoinColumn(name = "hotel_id"),
             inverseJoinColumns = @JoinColumn(name = "facility_id")
     )
-    @JsonManagedReference
     private Set<Facility> facilities = new HashSet<>();
 
 

@@ -7,7 +7,7 @@ import com.example.test.dto.room.RoomDto;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
-import java.util.List;
+import java.util.Set;
 
 @Data
 public class CupidHotelResponse {
@@ -45,13 +45,13 @@ public class CupidHotelResponse {
     private String importantInfo;
 
     @JsonProperty("photos")
-    private List<PhotoDto> photos;
+    private Set<PhotoDto> photos;
     @JsonProperty("policies")
-    private List<CupidPolicyResponse> policies;
+    private Set<CupidPolicyResponse> policies;
     @JsonProperty("checkin")
     private CheckinDto checkin;
     @JsonProperty("rooms")
-    private List<RoomDto> rooms;
+    private Set<RoomDto> rooms;
     @JsonProperty("facilities")
-    private List<CupidHotelFacilityResponse> facilities;
+    private Set<CupidHotelFacilityResponse> facilities;
 }

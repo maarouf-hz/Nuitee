@@ -1,12 +1,11 @@
 package com.example.test.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.ToString;
+import lombok.*;
 
 @Entity
-@Data
+@Getter @Setter
+@NoArgsConstructor @AllArgsConstructor @Builder
 public class RoomView {
 
     @Id
@@ -18,7 +17,5 @@ public class RoomView {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "room_id", nullable = false)
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
     private Room room;
 }

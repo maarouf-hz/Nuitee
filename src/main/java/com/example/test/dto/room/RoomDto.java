@@ -4,7 +4,7 @@ import com.example.test.dto.hotel.PhotoDto;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
-import java.util.List;
+import java.util.Set;
 
 @Data
 public class RoomDto {
@@ -26,9 +26,9 @@ public class RoomDto {
     @JsonProperty("bed_relation")
     private String bedRelation;
     @JsonProperty("bed_types")
-    private List<BedTypeDto> bedTypes;
+    private Set<BedTypeDto> bedTypes;
     @JsonProperty("room_amenities")
-    private List<RoomAmenityDto> roomAmenities;
-    private List<PhotoDto> photos;
-    private List<RoomViewDto> views;
+    private Set<RoomAmenityDto> roomAmenities;
+    private Set<PhotoDto> photos;
+    private Set<RoomViewDto> views;
 }

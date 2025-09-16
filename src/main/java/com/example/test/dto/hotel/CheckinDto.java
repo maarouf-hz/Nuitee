@@ -3,7 +3,7 @@ package com.example.test.dto.hotel;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
-import java.util.List;
+import java.util.Set;
 
 @Data
 public class CheckinDto {
@@ -15,5 +15,5 @@ public class CheckinDto {
     @JsonProperty("special_instructions")
     private String specialInstructions;
     @JsonProperty("instructions")
-    private List<InstructionDto> instructions;
+    private Set<InstructionDto> instructions;
 }
